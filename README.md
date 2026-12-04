@@ -48,6 +48,15 @@ Download the zipped app from the [latest release](https://github.com/hewigovens/
 
 <img src="./docs/assets/main_window.png" alt="StagedLauncher" width="100%">
 
+## Privacy
+
+Staged Launcher keeps your app list, launch delays, and preferences on your Mac.
+It reads the names and icons of running apps so you can choose which ones to add.
+The app does not collect or transmit personal data, use analytics, or track you.
+You can remove an app from your list at any time.
+
+For privacy questions, email [hi@hewig.dev](mailto:hi@hewig.dev).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
