@@ -7,7 +7,7 @@ struct StagedLauncherApp: App {
 
     var body: some Scene {
         Window("Staged Launcher", id: Constants.mainWindowID) {
-            ContentView(viewModel: appCoordinator.viewModel)
+            ContentView(viewModel: appCoordinator.viewModel, launchNow: appCoordinator.launchCoordinator.launchNow)
                 .frame(minWidth: 560, minHeight: 320)
         }
         .defaultSize(width: 720, height: 460)

@@ -11,6 +11,8 @@ final class ContentViewModel: ObservableObject, ErrorPresentable {
     @Published var selectedCategory: String? = Constants.categoryAllApps
     @Published private(set) var loginItemPaths: Set<String> = []
 
+    @Published private var runningBundleIDs: Set<String> = []
+
     private var iconCache: [UUID: NSImage] = [:]
     private var cancellables = Set<AnyCancellable>()
 
@@ -23,6 +25,10 @@ final class ContentViewModel: ObservableObject, ErrorPresentable {
         appStore.$managedApps
             .sink { [weak self] apps in self?.storeDidChange(apps) }
             .store(in: &cancellables)
+        NSWorkspace.shared.publisher(for: \.runningApplications)
+            .map { Set($0.compactMap(\.bundleIdentifier)) }
+            .removeDuplicates()
+            .assign(to: &$runningBundleIDs)
         refreshLoginItems()
     }
 
@@ -79,6 +85,10 @@ final class ContentViewModel: ObservableObject, ErrorPresentable {
 
     func removeApp(id: UUID) {
         appStore.removeApp(id: id)
+    }
+
+    func isRunning(_ app: ManagedApp) -> Bool {
+        runningBundleIDs.contains(app.bundleIdentifier)
     }
 
     func revealInFinder(_ app: ManagedApp) {

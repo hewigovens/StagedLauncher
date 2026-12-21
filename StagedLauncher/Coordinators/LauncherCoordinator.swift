@@ -36,6 +36,12 @@ final class LaunchCoordinator {
         reconcile(with: appStore.managedApps)
     }
 
+    func launchNow(_ app: ManagedApp) {
+        guard appLauncherService.launchApp(app) else { return }
+        invalidateTimer(for: app.id)
+        launchedAppIDs.insert(app.id)
+    }
+
     // MARK: - Scheduling
 
     private func reconcile(with apps: [ManagedApp]) {
@@ -68,8 +74,7 @@ final class LaunchCoordinator {
         Logger.info("LaunchCoordinator: Scheduling \(app.name) at \(fireDate).")
         let timer = Timer(fire: fireDate, interval: 0, repeats: false) { [weak self] _ in
             Task { @MainActor in
-                guard let self else { return }
-                self.launchTimers.removeValue(forKey: app.id)
+                guard let self, self.launchTimers.removeValue(forKey: app.id) != nil else { return }
                 self.launch(appID: app.id)
                 self.quitIfFinished()
             }

@@ -28,7 +28,9 @@ enum Constants {
     /// Scene identifier of the main window.
     static let mainWindowID = "main"
 
-    static let sponsorLink = "https://github.com/sponsors/hewigovens?frequency=one-time"
-    
+    static let successfulLaunchCountKey = "successfulLaunchCount"
+    static let nextStarPromptKey = "nextStarPrompt"
+    static let starPromptDismissedKey = "starPromptDismissed"
+
     static let githubLink = "https://github.com/hewigovens/StagedLauncher"
 }

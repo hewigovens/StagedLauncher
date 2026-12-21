@@ -5,9 +5,9 @@ import AppKit
 final class MenuBarService: NSObject {
     static let shared = MenuBarService()
 
-    /// Opens (or focuses) the main window. Set by the main window's view, because
-    /// SwiftUI's `openWindow` action is only available from the view hierarchy.
+    // Keep the SwiftUI environment actions available after the main window closes.
     var openMainWindow: (() -> Void)?
+    var openSettings: (() -> Void)?
 
     private var statusItem: NSStatusItem?
 
@@ -38,8 +38,20 @@ final class MenuBarService: NSObject {
     private func createMenuBarIconIfNeeded() {
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: "Staged Launcher")
-        image?.isTemplate = true
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
+            NSColor.black.setStroke()
+            let rows = [
+                NSRect(x: 2.5, y: 2.5, width: 13, height: 4),
+                NSRect(x: 4, y: 8.5, width: 10, height: 3),
+                NSRect(x: 5.5, y: 13.5, width: 7, height: 2)
+            ]
+            for rect in rows {
+                NSBezierPath(roundedRect: rect, xRadius: 1, yRadius: 1).stroke()
+            }
+            return true
+        }
+        image.accessibilityDescription = String(localized: "Staged Launcher")
+        image.isTemplate = true
         item.button?.image = image
 
         let menu = NSMenu()
@@ -89,7 +101,7 @@ final class MenuBarService: NSObject {
     }
 
     @objc func showSettings() {
-        NSApp.activate()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        NSApp.activate(ignoringOtherApps: true)
+        openSettings?()
     }
 }

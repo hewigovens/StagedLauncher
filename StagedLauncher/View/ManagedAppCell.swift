@@ -20,6 +20,14 @@ struct ManagedAppCell: View {
                     .foregroundStyle(app.isEnabled ? .primary : .secondary)
                     .lineLimit(1)
 
+                if viewModel.isRunning(app) {
+                    Circle()
+                        .fill(.green)
+                        .frame(width: 7, height: 7)
+                        .help("Running")
+                        .accessibilityLabel("Running")
+                }
+
                 if viewModel.isLoginItem(app: app) {
                     Button {
                         showingLoginItemInfo = true

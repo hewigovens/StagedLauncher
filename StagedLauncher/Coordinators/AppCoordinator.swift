@@ -6,7 +6,7 @@ import SwiftUI
 final class AppCoordinator: ObservableObject {
     let appStore: ManagedAppStore
     let viewModel: ContentViewModel
-    private let launchCoordinator: LaunchCoordinator
+    let launchCoordinator: LaunchCoordinator
 
     init() {
         let store = ManagedAppStore()

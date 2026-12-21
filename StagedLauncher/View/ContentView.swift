@@ -3,8 +3,14 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var viewModel: ContentViewModel
+    let launchNow: (ManagedApp) -> Void
     @State private var showingRunningAppsSheet = false
     @State private var selectedAppIDs: Set<ManagedApp.ID> = []
+    @AppStorage(Constants.successfulLaunchCountKey) private var successfulLaunchCount = 0
+    @AppStorage(Constants.nextStarPromptKey) private var nextStarPrompt = 5
+    @AppStorage(Constants.starPromptDismissedKey) private var starPromptDismissed = false
+    @Environment(\.openURL) private var openURL
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -25,7 +31,8 @@ struct ContentView: View {
             Text(viewModel.alertMessage)
         }
         .onAppear {
-            MenuBarService.shared.openMainWindow = { openWindow(id: Constants.mainWindowID) }
+            MenuBarService.shared.openMainWindow = { [openWindow] in openWindow(id: Constants.mainWindowID) }
+            MenuBarService.shared.openSettings = { [openSettings] in openSettings() }
             viewModel.refreshLoginItems()
         }
     }
@@ -44,6 +51,9 @@ struct ContentView: View {
         .listStyle(.inset)
         .contextMenu(forSelectionType: ManagedApp.ID.self) { ids in
             if ids.count == 1, let app = viewModel.filteredApps.first(where: { ids.contains($0.id) }) {
+                if !viewModel.isRunning(app) {
+                    Button("Launch Now") { launchNow(app) }
+                }
                 Button("Show in Finder") { viewModel.revealInFinder(app) }
                 Divider()
             }
@@ -97,11 +107,21 @@ struct ContentView: View {
     // MARK: - Footer
 
     private var footerView: some View {
-        HStack(spacing: 12) {
-            Spacer()
-            Link(destination: URL(string: Constants.sponsorLink)!) {
-                Label("Sponsor", systemImage: "heart")
+        HStack(spacing: 8) {
+            if !starPromptDismissed && successfulLaunchCount >= nextStarPrompt {
+                Button {
+                    openURL(URL(string: Constants.githubLink)!) { accepted in
+                        if accepted { starPromptDismissed = true }
+                    }
+                } label: {
+                    Label("Star on GitHub", systemImage: "star")
+                        .foregroundStyle(Color.accentColor)
+                }
+                .layoutPriority(1)
+                Button("Later") { nextStarPrompt = successfulLaunchCount + 20 }
+                Button("Don’t Ask Again") { starPromptDismissed = true }
             }
+            Spacer(minLength: 0)
             Link("Version \(appVersion)", destination: URL(string: Constants.githubLink)!)
         }
         .font(.footnote)

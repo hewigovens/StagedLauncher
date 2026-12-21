@@ -19,6 +19,8 @@ A macOS utility with staged startup support. Manage startup applications and imp
 
 - Native SwiftUI interface
 - Per-app launch delay: none, 30 seconds, or 1, 2, 3, 5 or 10 minutes (new apps default to 3 minutes)
+- See which apps are running by looking for a green dot
+- Right-click a stopped app and choose **Launch Now** to open it without changing its login delay
 - Enable/disable individual apps
 - Add apps from running apps or manually select
 
@@ -46,7 +48,7 @@ Download the zipped app from the [latest release](https://github.com/hewigovens/
 3. Set a startup delay
 4. Enable/disable items with the toggle
 
-<img src="./docs/assets/main_window.png" alt="StagedLauncher" width="100%">
+<img src="./docs/assets/main_window.png" alt="Staged Launcher showing six apps with individual delays and green dots next to running apps" width="100%">
 
 ## Privacy
 

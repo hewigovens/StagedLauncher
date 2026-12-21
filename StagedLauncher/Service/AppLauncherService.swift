@@ -50,7 +50,12 @@ struct AppLauncherService {
             return
         }
         Logger.info("AppLauncherService: Launched \(app.name) (pid \(pid ?? 0)).")
-        if UserDefaults.standard.bool(forKey: Constants.enableNotificationsKey) {
+        let defaults = UserDefaults.standard
+        if pid != nil, !defaults.bool(forKey: Constants.starPromptDismissedKey) {
+            let count = defaults.integer(forKey: Constants.successfulLaunchCountKey)
+            defaults.set(count + 1, forKey: Constants.successfulLaunchCountKey)
+        }
+        if defaults.bool(forKey: Constants.enableNotificationsKey) {
             notifier.scheduleLaunchNotification(for: app)
         }
     }
